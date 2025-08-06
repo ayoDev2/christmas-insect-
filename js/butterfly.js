@@ -1,11 +1,22 @@
-const butterflies = document.querySelectorAll('.butterfly');
-const positions = Array.from({ length: butterflies.length }, () => ({ x: 0, y: 0 }));
+// config | i caps variables that never change during runtime personal preference :3
+const DEBUG = true;
+const TRAILCONTENT = 'ʚïɞ';
+const TRAILNUM = 9;
 
+// const runtime vars
+const butterflyContainer = document.getElementById('trail'); //document.querySelectorAll('.butterfly');
+var PLACEHOLDER = '<div class="butterfly">{TRAILCONTENTPLACEHOLDER}</div>'; //'<img width="50" src=https://insect.christmas/kiwi/kiwi22.png class="butterfly"></img>';
+const DEFAULTELEMENT = PLACEHOLDER.replace('{TRAILCONTENTPLACEHOLDER}', TRAILCONTENT);
+
+// runtime vars
+var butterflies = [];
+var positions = Array.from({ length: TRAILNUM }, () => ({ x: 0, y: 0 }));
 let mouseX = window.innerWidth / 2;
 let mouseY = window.innerHeight / 2;
 let butterflyActive = localStorage.getItem('butterflyActive') === 'true';
 let animationRunning = false;
 let sizeInterval = null;
+
 
 function animateTrail() {
     if (!animationRunning) return;
@@ -77,6 +88,37 @@ document.addEventListener('contextmenu', e => {
     if (butterflyActive) changeSizes();
 });
 
+if (DEBUG) {
+    document.onkeyup = e => {
+        if (e.key == '`') debugger;
+    }
+}
+
+
+function setupTrail(trailContent, trailAmount) {
+    // get hardcoded/prexisting trails
+    var trailObjects = document.querySelectorAll('.butterfly');
+
+    for (let i = 0; i < trailAmount; i++) {
+        // can impl `currentElement` and have the element change from user interaction e.g switch to <img src=https://insect.christmas/kiwi/kiwi1.png></img> on keypress
+        trailHTML = DEFAULTELEMENT;
+        // number each trail for debugging
+        if (DEBUG) trailHTML = trailHTML.replace(trailContent, trailObjects.length + i);
+        butterflies.push(trailHTML);
+    }
+
+    // insert into doc :3
+    butterflies.forEach((trailHTML) => {
+        butterflyContainer.innerHTML += trailHTML;
+    });
+
+    // update butterflies after init, cant rely on loop append because that returns the innerhtml not div object
+    trailObjects = document.querySelectorAll('.butterfly');
+    butterflies = trailObjects;
+    positions = Array.from({ length: butterflies.length }, () => ({ x: 0, y: 0 }));
+}
+
+setupTrail(TRAILCONTENT, TRAILNUM);
 applyButterflyVisibility();
 attachButterflyToggle();
 
